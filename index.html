@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Forecast App</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #2193b0, #6dd5ed);
+            text-align: center;
+            color: white;
+        }
+
+        .container {
+            margin-top: 50px;
+        }
+
+        input {
+            padding: 10px;
+            width: 200px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background: orange;
+            color: white;
+            cursor: pointer;
+        }
+
+        .forecast {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: rgba(0,0,0,0.3);
+            margin: 10px;
+            padding: 15px;
+            border-radius: 10px;
+            width: 120px;
+        }
+
+        img {
+            width: 60px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌤 Weather Forecasting
+        
+    </h1>
+
+    <input type="text" id="city" placeholder="Enter City">
+    <button onclick="getWeather()">Search</button>
+
+    <div id="current"></div>
+    <div class="forecast" id="forecast"></div>
+</div>
+
+<script>
+
+async function getWeather() {
+
+    let city = document.getElementById("city").value;
+    let APIkey = "5d7ddb05af9a524454de80781928d1d3";
+
+    // Current Weather
+    let currentURL = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${APIkey}&units=metric`;
+
+    // 5 Day Forecast
+    let forecastURL = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${APIkey}&units=metric`;
+
+    try {
+
+        // Current weather
+        let currentResponse = await fetch(currentURL);
+        let currentData = await currentResponse.json();
+
+        if (currentData.cod != 200) {
+            alert("City not found");
+            return;
+        }
+
+        let icon = `https://openweathermap.org/img/wn/${currentData.weather[0].icon}@2x.png`;
+
+        document.getElementById("current").innerHTML =
+            `<h2>${currentData.name}</h2>
+             <img src="${icon}">
+             <p><strong>${currentData.main.temp}°C</strong></p>
+             <p>${currentData.weather[0].description}</p>`;
+
+        // Forecast
+        let forecastResponse = await fetch(forecastURL);
+        let forecastData = await forecastResponse.json();
+
+        let forecastHTML = "";
+
+        // Show one forecast per day (every 8th record = 24 hrs)
+        for (let i = 0; i < forecastData.list.length; i += 8) {
+
+            let day = forecastData.list[i];
+            let date = new Date(day.dt_txt).toLocaleDateString();
+            let icon = `https://openweathermap.org/img/wn/${day.weather[0].icon}.png`;
+
+            forecastHTML += `
+                <div class="card">
+                    <h4>${date}</h4>
+                    <img src="${icon}">
+                    <p>${day.main.temp}°C</p>
+                    <p>${day.weather[0].main}</p>
+                </div>
+            `;
+        }
+
+        document.getElementById("forecast").innerHTML = forecastHTML;
+
+    } catch (error) {
+        alert("Something went wrong!");
+    }
+}
+
+</script>
+
+</body>
+</html>
